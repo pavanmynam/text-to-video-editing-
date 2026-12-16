@@ -32,9 +32,7 @@ def translate_text(text, target_language, api_key):
     if not text:
         return ""
 
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
+    from modules.gemini_client import generate
 
     prompt = (
         f"Translate the following script into {target_language}. Keep "
@@ -44,12 +42,9 @@ def translate_text(text, target_language, api_key):
         "fences, no quotation marks around it.\n\n" + text
     )
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
+    reply = generate(api_key, prompt)
 
-    return _clean_model_text(response.text)
+    return _clean_model_text(reply)
 
 
 def autocorrect_text(text, api_key):
@@ -64,9 +59,7 @@ def autocorrect_text(text, api_key):
     if not text:
         return ""
 
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
+    from modules.gemini_client import generate
 
     prompt = (
         "Fix only the spelling, grammar, and punctuation mistakes in the "
@@ -76,9 +69,6 @@ def autocorrect_text(text, api_key):
         "quotation marks around it.\n\n" + text
     )
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
+    reply = generate(api_key, prompt)
 
-    return _clean_model_text(response.text)
+    return _clean_model_text(reply)

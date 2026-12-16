@@ -63,9 +63,7 @@ def translate_lines(lines, target_language, api_key):
     if not lines:
         return []
 
-    from google import genai
-
-    client = genai.Client(api_key=api_key)
+    from modules.gemini_client import generate
 
     prompt = (
         "Translate each of the following subtitle lines into "
@@ -76,12 +74,9 @@ def translate_lines(lines, target_language, api_key):
         + json.dumps(lines, ensure_ascii=False)
     )
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt
-    )
+    reply = generate(api_key, prompt)
 
-    raw = (response.text or "").strip()
+    raw = reply.strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
 

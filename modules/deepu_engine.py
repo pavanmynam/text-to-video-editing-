@@ -79,15 +79,11 @@ def analyze_script(script, api_key=None, target_seconds=5):
         return _fallback(script, target_seconds)
 
     try:
-        from google import genai
-        client = genai.Client(api_key=api_key)
+        from modules.gemini_client import generate
         prompt = SYSTEM_INSTRUCTION + "\n\nTARGET CLIP LENGTH: " + str(target_seconds) + \
                  " seconds.\n\nSCRIPT:\n" + script
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt
-        )
-        raw = (response.text or "").strip()
+        reply = generate(api_key, prompt)
+        raw = reply.strip()
         raw = re.sub(r"^```(?:json)?\s*", "", raw)
         raw = re.sub(r"\s*```$", "", raw)
         data = json.loads(raw)
